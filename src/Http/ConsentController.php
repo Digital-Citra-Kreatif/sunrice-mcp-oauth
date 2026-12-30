@@ -72,7 +72,8 @@ final class ConsentController
             return $this->page('error', ['message' => 'Return to your own account first, then connect again.'], 403);
         }
         $redirectUri = $request->input('redirect_uri');
-        $client = Client::query()->where('client_id', $request->string('client_id')->toString())->first();
+        $clientId = $request->input('client_id');
+        $client = is_string($clientId) ? Client::query()->where('client_id', $clientId)->first() : null;
         // Never sent back to an address that isn't the client's own.
         if ($client === null || ! is_string($redirectUri) || ! Client::acceptable($redirectUri) || ! $client->allows($redirectUri)) {
             return $this->page('error', ['message' => 'This sign-in link is not valid any more. Start again from your AI app; if it keeps failing, remove the server there and add it again.'], 400);
@@ -80,7 +81,8 @@ final class ConsentController
         if ($request->input('response_type') !== 'code') {
             return $this->back($request, $redirectUri, ['error' => 'unsupported_response_type']);
         }
-        if ($request->input('code_challenge_method') !== 'S256' || preg_match('/^[A-Za-z0-9_-]{43}$/', $request->string('code_challenge')->toString()) !== 1) {
+        $challenge = $request->input('code_challenge');
+        if ($request->input('code_challenge_method') !== 'S256' || ! is_string($challenge) || preg_match('/^[A-Za-z0-9_-]{43}$/D', $challenge) !== 1) {
             return $this->back($request, $redirectUri, ['error' => 'invalid_request', 'error_description' => 'PKCE with S256 is required.']);
         }
         $resource = McpResource::requested($request->input('resource'));

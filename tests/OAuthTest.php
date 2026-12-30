@@ -203,6 +203,22 @@ it('keeps only the allowed addresses of a client that sends several', function (
         ->assertCreated()->assertJson(['redirect_uris' => ['http://localhost:8787/callback']]);
 });
 
+it('answers a parameter sent as a list with a plain refusal', function () {
+    $id = client();
+    foreach (['client_id', 'code', 'redirect_uri', 'code_verifier'] as $field) {
+        trade(ask($id), 'x', [$field => ['x']])->assertStatus(400)->assertJson(['error' => 'invalid_request']);
+    }
+    $this->actingAs(person())->get('/admin/oauth/authorize?'.http_build_query(ask($id, ['client_id' => ['x']])))->assertStatus(400);
+    $this->get('/admin/oauth/authorize?'.http_build_query(ask($id, ['code_challenge' => ['x']])))->assertRedirectContains('error=invalid_request');
+});
+
+it('gives a limited token no way around its server', function (string $path) {
+    $user = person();
+    $ask = ask(client());
+    $token = trade($ask, approve($user, $ask)['code'])->json('access_token');
+    expect(rpc($path, $token)->getStatusCode())->toBeIn([401, 404, 405]);
+})->with(['/mcp', '/mcp/', '//mcp', '/MCP', '/%6dcp', '/mcp/upload', '/index.php/mcp', '/mcp/shop/../']);
+
 it('sends an Inertia visit from the sign-in page to a full page load', function () {
     $this->actingAs(person())->get('/admin/oauth/authorize?'.http_build_query(ask(client())), ['X-Inertia' => 'true'])->assertStatus(409)->assertHeader('X-Inertia-Location');
 });
@@ -211,7 +227,7 @@ it('cleans up what was never finished', function () {
     $used = Client::query()->where('client_id', client())->sole();
     $used->update(['last_used_at' => now()]);
     client();
-    $this->travel(2)->days();
+    $this->travel(8)->days();
     McpOAuthServiceProvider::prune();
     expect(Client::query()->sole()->id)->toBe($used->id);
 });

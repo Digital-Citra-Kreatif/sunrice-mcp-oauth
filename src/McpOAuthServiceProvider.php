@@ -54,6 +54,6 @@ final class McpOAuthServiceProvider extends ServiceProvider
     public static function prune(): void
     {
         Code::query()->where('expires_at', '<', now())->delete();
-        Client::query()->whereNull('last_used_at')->where('created_at', '<', now()->subDay())->delete();
+        Client::query()->whereNull('last_used_at')->where('created_at', '<', now()->subWeek())->delete();
     }
 }

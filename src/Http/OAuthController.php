@@ -89,6 +89,11 @@ final class OAuthController
         if ($request->input('grant_type') !== 'authorization_code') {
             return $this->error('unsupported_grant_type', 'Only authorization_code is supported.');
         }
+        foreach (['client_id', 'code', 'redirect_uri', 'code_verifier'] as $field) {
+            if (is_array($request->input($field))) {
+                return $this->error('invalid_request', "Send {$field} once.");
+            }
+        }
         $client = Client::query()->where('client_id', $request->string('client_id')->toString())->first();
         if ($client === null) {
             return $this->error('invalid_client', 'Unknown client_id. Register again.', 401);
