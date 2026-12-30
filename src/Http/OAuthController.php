@@ -58,10 +58,10 @@ final class OAuthController
         if (! is_array($uris) || $uris === [] || count($uris) > 10) {
             return $this->error('invalid_redirect_uri', 'Send 1 to 10 redirect_uris.');
         }
-        foreach ($uris as $uri) {
-            if (! Client::acceptable($uri)) {
-                return $this->error('invalid_redirect_uri', 'A redirect_uri is not allowed here. The app\'s owner can add its host to mcp-oauth.redirect_hosts.');
-            }
+        // Some editors send several addresses at once (localhost and their own scheme): the ones allowed here are kept.
+        $uris = array_values(array_unique(array_filter($uris, Client::acceptable(...))));
+        if ($uris === []) {
+            return $this->error('invalid_redirect_uri', 'No redirect_uri is allowed here. The app\'s owner can add a host to mcp-oauth.redirect_hosts.');
         }
         $name = $request->input('client_name');
         $name = is_string($name) ? Str::limit(trim((string) preg_replace('/[^\p{L}\p{N} ._()\-]+/u', ' ', $name)), 80, '') : '';
@@ -69,7 +69,7 @@ final class OAuthController
         $client = Client::query()->create([
             'client_id' => 'mcp_'.Str::random(40),
             'name' => $name === '' ? 'MCP client' : $name,
-            'redirect_uris' => array_values(array_unique($uris)),
+            'redirect_uris' => $uris,
         ]);
 
         return response()->json([

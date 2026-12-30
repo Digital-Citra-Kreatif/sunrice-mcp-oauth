@@ -198,6 +198,11 @@ it('registers the known clients and refuses others', function (string $uri, bool
     ['https://claude.ai/callback#x', false],
 ]);
 
+it('keeps only the allowed addresses of a client that sends several', function () {
+    $this->postJson('/oauth/register', ['client_name' => 'Cursor', 'redirect_uris' => ['cursor://anysphere.cursor-mcp/oauth/callback', 'http://localhost:8787/callback', ['x']]])
+        ->assertCreated()->assertJson(['redirect_uris' => ['http://localhost:8787/callback']]);
+});
+
 it('sends an Inertia visit from the sign-in page to a full page load', function () {
     $this->actingAs(person())->get('/admin/oauth/authorize?'.http_build_query(ask(client())), ['X-Inertia' => 'true'])->assertStatus(409)->assertHeader('X-Inertia-Location');
 });

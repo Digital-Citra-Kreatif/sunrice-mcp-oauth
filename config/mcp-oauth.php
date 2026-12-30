@@ -24,6 +24,7 @@ return [
         'chatgpt.com',
         'antigravity.google',
         'antigravity.google.com',
+        'www.cursor.com',
     ],
 
     // After this many days the client asks the user to sign in again.
