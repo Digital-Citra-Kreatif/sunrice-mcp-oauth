@@ -1,0 +1,53 @@
+{
+    "name": "sunrice/mcp-oauth",
+    "description": "OAuth sign-in for the MCP servers of a Sunrice Admin app: connect Claude, Codex, Antigravity and ChatGPT without copying tokens.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["sunrice", "laravel", "mcp", "oauth", "admin"],
+    "require": {
+        "php": "^8.4",
+        "illuminate/contracts": "^13.0",
+        "illuminate/support": "^13.0",
+        "sunrice/admin": "^0.8.30"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.0",
+        "orchestra/testbench": "^11.0",
+        "pestphp/pest": "^4.0",
+        "pestphp/pest-plugin-laravel": "^4.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Sunrice\\McpOAuth\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Sunrice\\McpOAuth\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Sunrice\\McpOAuth\\McpOAuthServiceProvider"
+            ],
+            "sunrice-plugins": [
+                "Sunrice\\McpOAuth\\McpOAuthPlugin"
+            ]
+        }
+    },
+    "scripts": {
+        "test": "pest",
+        "lint": "pint --test",
+        "analyse": "phpstan analyse --memory-limit=1G"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
